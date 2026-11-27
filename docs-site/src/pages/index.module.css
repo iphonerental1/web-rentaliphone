@@ -1,0 +1,62 @@
+/**
+ * CSS Kustom Elegan untuk Beranda Docusaurus (web-rentaliphone)
+ */
+
+.heroBanner {
+  padding: 5rem 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  /* Latar belakang gradasi warna modern */
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@media screen and (max-width: 996px) {
+  .heroBanner {
+    padding: 3rem;
+  }
+}
+
+.heroBanner :global(.hero__title) {
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  margin-bottom: 1rem;
+}
+
+.heroBanner :global(.hero__subtitle) {
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: #94a3b8;
+  max-width: 600px;
+  margin: 0 auto 2rem auto;
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+/* Styling Tombol Interaktif */
+.heroBanner :global(.button--secondary) {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  border: none;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 0.75rem 2rem;
+  border-radius: 9999px;
+  box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+  transition: all 0.3s ease;
+}
+
+.heroBanner :global(.button--secondary):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 20px -3px rgba(59, 130, 246, 0.4);
+  background: linear-gradient(135deg, #2563eb 100%, #1d4ed8 0%);
+  color: #ffffff;
+}
