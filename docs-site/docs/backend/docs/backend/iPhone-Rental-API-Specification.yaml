@@ -1,0 +1,421 @@
+openapi: 3.0.0
+info:
+  title: iPhone Rental API - Sistem Penyewaan iPhone
+  version: 1.0.0
+  description: >-
+    Koleksi Postman RESTful API untuk Sistem Penyewaan iPhone (iPhone Rental
+    System).
+
+
+    Fitur Utama:
+
+    1. Autentikasi Admin & Manajemen Profil (JWT)
+
+    2. Katalog Publik (Tanpa Token)
+
+    3. Dashboard & Statistik KPI
+
+    4. Manajemen Model & Katalog iPhone (CRUD)
+
+    5. Manajemen Inventaris Fisik Unit iPhone (CRUD & Status)
+
+    6. Transaksi Booking Atomik via WhatsApp (Prisma Transaction, Double-booking
+    Prevention, Auto-status Update)
+
+    7. Upload Gambar (Bukti Transfer & Foto Unit)
+
+    8. Laporan Transaksi & Ekspor CSV
+
+
+    Cara Penggunaan:
+
+    1. Jalankan request '1. Login Admin' pada folder '2. Autentikasi'.
+
+    2. Script Test akan secara otomatis menyimpan token ke variable `token`.
+
+    3. Request lainnya yang memerlukan otorisasi (Admin) akan otomatis
+    menggunakan Bearer Token tersebut.
+servers:
+  - url: http://localhost:5000
+paths:
+  /:
+    get:
+      summary: Root Index
+      responses: {}
+      tags:
+        - 0. Sistem & Root
+      description: >-
+        Endpoint root yang mengembalikan informasi selamat datang, versi API,
+        dan daftar endpoint utama.
+  /api/v1/health:
+    get:
+      summary: Health Check
+      responses: {}
+      tags:
+        - 0. Sistem & Root
+      description: Memeriksa status kesehatan server backend.
+  /api/v1/catalog:
+    get:
+      summary: Daftar Katalog iPhone
+      parameters:
+        - name: series
+          in: query
+          description: "Filter berdasarkan seri (contoh: 'iPhone 15 Series')"
+          schema:
+            type: string
+          example: ""
+        - name: storage
+          in: query
+          description: "Filter berdasarkan kapasitas penyimpanan (contoh: '256GB')"
+          schema:
+            type: string
+          example: ""
+        - name: search
+          in: query
+          description: Pencarian kata kunci nama/seri/deskripsi
+          schema:
+            type: string
+          example: ""
+      responses: {}
+      tags:
+        - 1. Katalog Publik (Tanpa Token)
+      description: >-
+        Mengambil semua daftar katalog model iPhone publik beserta jumlah unit
+        berstatus AVAILABLE dan varian warna yang tersedia.
+  /api/v1/catalog/{slug}:
+    get:
+      summary: Detail Model iPhone by Slug
+      responses: {}
+      tags:
+        - 1. Katalog Publik (Tanpa Token)
+      description: >-
+        Mengambil detail lengkap satu model iPhone berdasarkan slug (contoh:
+        `iphone-15-pro-max-256gb`). Menampilkan ketersediaan warna dan unit
+        fisik.
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        example: iphone-15-pro-max-256gb
+  /api/v1/auth/login:
+    post:
+      summary: Login Admin
+      responses: {}
+      tags:
+        - 2. Autentikasi Admin
+      description: >-
+        Login untuk Admin. Token JWT akan otomatis diekstrak dan disimpan ke
+        variable `{{token}}` melalui Test script.
+  /api/v1/auth/me:
+    get:
+      summary: Get Profile Admin (Me)
+      responses: {}
+      tags:
+        - 2. Autentikasi Admin
+      description: Mendapatkan profil admin yang sedang login berdasarkan token JWT.
+  /api/v1/auth/password:
+    put:
+      summary: Ubah Password Admin
+      responses: {}
+      tags:
+        - 2. Autentikasi Admin
+      description: >-
+        Mengubah password admin. Membutuhkan verifikasi password lama dan
+        password baru minimal 6 karakter.
+  /api/v1/admin/dashboard/stats:
+    get:
+      summary: Get Dashboard Stats & KPI
+      responses: {}
+      tags:
+        - 3. Admin - Dashboard
+      description: |-
+        Mengambil ringkasan statistik KPI:
+        - Total pendapatan keseluruhan, pendapatan bulan ini, dan denda
+        - Ringkasan stok unit fisik (Total, Available, Rented, Maintenance)
+        - Ringkasan booking (Total, Aktif, Selesai, Dibatalkan)
+        - Jadwal pengembalian hari ini / Overdue
+        - Transaksi sewa terbaru (5 booking terakhir)
+  /api/v1/admin/models:
+    get:
+      summary: List Semua Model iPhone
+      parameters:
+        - name: series
+          in: query
+          description: Filter seri
+          schema:
+            type: string
+          example: ""
+        - name: search
+          in: query
+          description: Cari nama atau storage
+          schema:
+            type: string
+          example: ""
+      responses: {}
+      tags:
+        - 4. Admin - Model iPhone (Katalog)
+      description: >-
+        Mengambil semua daftar model iPhone beserta statistik jumlah unit
+        (Total, Available, Rented, Maintenance).
+    post:
+      summary: Tambah Model iPhone Baru
+      responses: {}
+      tags:
+        - 4. Admin - Model iPhone (Katalog)
+      description: >-
+        Menambahkan model katalog iPhone baru. Model ID yang terbentuk akan
+        disimpan ke variable `modelId`.
+  /api/v1/admin/models/{modelId}:
+    get:
+      summary: Detail Model iPhone by ID
+      responses: {}
+      tags:
+        - 4. Admin - Model iPhone (Katalog)
+      description: >-
+        Mengambil detail spesifik satu model iPhone beserta unit-unit fisik di
+        dalamnya.
+    parameters:
+      - name: modelId
+        in: path
+        required: true
+        schema:
+          type: string
+        example: 2c1dbd1a-dfa1-49b1-a28f-686c6c502aab
+    put:
+      summary: Update Model iPhone
+      responses: {}
+      tags:
+        - 4. Admin - Model iPhone (Katalog)
+      description: Mengubah data model katalog iPhone.
+    delete:
+      summary: Hapus Model iPhone
+      responses: {}
+      tags:
+        - 4. Admin - Model iPhone (Katalog)
+      description: >-
+        Menghapus model iPhone. Penghapusan dicegah jika ada unit fisik yang
+        berstatus RENTED.
+  /api/v1/admin/units:
+    get:
+      summary: List Semua Unit Fisik
+      parameters:
+        - name: modelId
+          in: query
+          description: Filter berdasarkan Model ID
+          schema:
+            type: string
+          example: ""
+        - name: status
+          in: query
+          description: "Filter status: AVAILABLE, RENTED, MAINTENANCE"
+          schema:
+            type: string
+          example: ""
+        - name: search
+          in: query
+          description: Pencarian unitCode, IMEI, warna, atau nama model
+          schema:
+            type: string
+          example: ""
+      responses: {}
+      tags:
+        - 5. Admin - Unit Fisik iPhone
+      description: Mengambil seluruh inventaris unit fisik iPhone beserta detail model.
+    post:
+      summary: Tambah Unit Fisik Baru
+      responses: {}
+      tags:
+        - 5. Admin - Unit Fisik iPhone
+      description: >-
+        Menambahkan unit fisik baru. Memeriksa keunikan unitCode dan IMEI.
+        Menyimpan ID ke `unitId`.
+  /api/v1/admin/units/{unitId}:
+    get:
+      summary: Detail Unit Fisik by ID
+      responses: {}
+      tags:
+        - 5. Admin - Unit Fisik iPhone
+      description: Mengambil detail spesifik unit fisik beserta riwayat 5 booking terakhir.
+    parameters:
+      - name: unitId
+        in: path
+        required: true
+        schema:
+          type: string
+        example: aa6179b4-4fcb-49cb-b623-3db365db43b1
+    put:
+      summary: Update Data Unit Fisik
+      responses: {}
+      tags:
+        - 5. Admin - Unit Fisik iPhone
+      description: >-
+        Mengubah informasi fisik unit seperti warna, battery health, IMEI, atau
+        kode unit.
+    delete:
+      summary: Hapus Unit Fisik
+      responses: {}
+      tags:
+        - 5. Admin - Unit Fisik iPhone
+      description: >-
+        Menghapus unit fisik. Unit tidak dapat dihapus jika sedang berstatus
+        RENTED.
+  /api/v1/admin/units/{unitId}/status:
+    patch:
+      summary: Update Status Unit Fisik
+      responses: {}
+      tags:
+        - 5. Admin - Unit Fisik iPhone
+      description: >-
+        Mengubah status unit fisik secara langsung (AVAILABLE, RENTED,
+        MAINTENANCE).
+    parameters:
+      - name: unitId
+        in: path
+        required: true
+        schema:
+          type: string
+        example: aa6179b4-4fcb-49cb-b623-3db365db43b1
+  /api/v1/admin/bookings:
+    get:
+      summary: List Semua Booking
+      parameters:
+        - name: status
+          in: query
+          description: "Filter status: BOOKED, ONGOING, COMPLETED, CANCELLED"
+          schema:
+            type: string
+          example: ""
+        - name: startDate
+          in: query
+          description: Filter tanggal mulai sewa (YYYY-MM-DD)
+          schema:
+            type: string
+          example: ""
+        - name: endDate
+          in: query
+          description: Filter tanggal selesai sewa (YYYY-MM-DD)
+          schema:
+            type: string
+          example: ""
+        - name: search
+          in: query
+          description: Cari kode booking, nama penyewa, no telp, KTP, atau kode unit
+          schema:
+            type: string
+          example: ""
+      responses: {}
+      tags:
+        - 6. Admin - Booking & Transaksi Sewa
+      description: >-
+        Mengambil seluruh transaksi booking beserta relasi unit dan model
+        iPhone.
+    post:
+      summary: Input Booking Baru (Order WhatsApp)
+      responses: {}
+      tags:
+        - 6. Admin - Booking & Transaksi Sewa
+      description: |-
+        Admin menginput pesanan sewa yang disepakati melalui WhatsApp.
+        - Mencegah double-booking (Unit harus AVAILABLE).
+        - Menggunakan Prisma Transaction.
+        - Otomatis mengubah status unit menjadi RENTED.
+  /api/v1/admin/bookings/{bookingId}:
+    get:
+      summary: Detail Booking by ID
+      responses: {}
+      tags:
+        - 6. Admin - Booking & Transaksi Sewa
+      description: >-
+        Mengambil detail lengkap transaksi booking, data penyewa, unit fisik,
+        dan link bukti transfer pembayaran.
+    parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+        example: 6f8da2c1-9dd0-45ad-a742-10db6812f1b5
+    put:
+      summary: Update Detail Informasi Booking
+      responses: {}
+      tags:
+        - 6. Admin - Booking & Transaksi Sewa
+      description: >-
+        Mengubah data informasi transaksi booking seperti nama, nomor telepon,
+        alamat, bank, denda, atau catatan.
+  /api/v1/admin/bookings/{bookingId}/status:
+    patch:
+      summary: Update Status Booking (Pengembalian / Selesai)
+      responses: {}
+      tags:
+        - 6. Admin - Booking & Transaksi Sewa
+      description: >-
+        Mengubah status transaksi booking.
+
+        - Pilihan status: `BOOKED`, `ONGOING`, `COMPLETED`, `CANCELLED`.
+
+        - Jika diubah ke `COMPLETED` atau `CANCELLED`, unit fisik iPhone
+        **otomatis kembali menjadi AVAILABLE** dan mencatat `actualReturnDate`.
+    parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+        example: 6f8da2c1-9dd0-45ad-a742-10db6812f1b5
+  /api/v1/admin/upload:
+    post:
+      summary: Upload Bukti Transfer Pembayaran
+      parameters:
+        - name: type
+          in: query
+          description: Menyimpan ke folder uploads/payments
+          schema:
+            type: string
+          example: payments
+      responses: {}
+      tags:
+        - 7. Admin - Upload File
+      description: >-
+        Mengunggah gambar bukti transfer dari WhatsApp. Mengembalikan URL gambar
+        statis yang dapat disimpan pada booking.
+  /api/v1/admin/reports:
+    get:
+      summary: Laporan Rekapitulasi Pendapatan (JSON)
+      parameters:
+        - name: startDate
+          in: query
+          description: Awal rentang tanggal laporan (YYYY-MM-DD)
+          schema:
+            type: string
+          example: ""
+        - name: endDate
+          in: query
+          description: Akhir rentang tanggal laporan (YYYY-MM-DD)
+          schema:
+            type: string
+          example: ""
+        - name: status
+          in: query
+          description: "Filter status booking: COMPLETED, ONGOING, dll"
+          schema:
+            type: string
+          example: ""
+      responses: {}
+      tags:
+        - 8. Admin - Laporan & Keuangan
+      description: |-
+        Menghasilkan laporan keuangan:
+        - Total omset sewa & total denda
+        - Jumlah transaksi per status
+        - Breakdown pendapatan per model iPhone
+        - Daftar detail transaksi dengan grand total
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+security:
+  - BearerAuth: []
