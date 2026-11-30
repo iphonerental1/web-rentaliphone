@@ -1,8 +1,0 @@
-{
-  "label": "Tester",
-  "position": 5,
-  "link": {
-    "type": "generated-index",
-    "description": "Dokumentasi skenario pengujian, test case, pelaporan bug, dan verifikasi rilis fitur aplikasi."
-  }
-}
