@@ -1,8 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: 'class',
   content: [
     "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
+    "./src/**/*.{js,jsx,ts,tsx}",
   ],
   theme: {
     extend: {
@@ -26,9 +27,6 @@ module.exports = {
       },
       maxWidth: {
         container: '1200px',
-      },
-      spacing: {
-        18: '4.5rem',
       },
     },
   },
