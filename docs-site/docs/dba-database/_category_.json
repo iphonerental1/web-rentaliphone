@@ -1,8 +1,0 @@
-{
-  "label": "DBA/Database",
-  "position": 3,
-  "link": {
-    "type": "generated-index",
-    "description": "Dokumentasi ERD, skema tabel, relasi data, migrasi, backup, dan optimasi query database."
-  }
-}
